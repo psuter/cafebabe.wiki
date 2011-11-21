@@ -10,15 +10,11 @@ The abstract bytecode:
 
 ...can be used instead. It can take as parameter an integer, a float, a double, a long or a string, and will generate the appropriate code. For instance:
 
-<code>
-codeHandler << Ldc(1.0f)
-</code>
+    codeHandler << Ldc(1.0f)
 
 ...is equivalent to adding the bytecode **FCONST\_0**, and:
 
-<code>
-codeHandler << Ldc(35042)
-</code>
+    codeHandler << Ldc(35042)
 
 ...will add the value 35042 to the constant pool and emit the appropriate **LDC** operation.
 
@@ -43,9 +39,7 @@ Accessing fields is achieved through the following abstract bytecodes:
 
 The correspondence to Java bytecodes should be obvious. The operands must be prepared on the stack as for the actual bytecodes. All names are given as strings. Thus, to put the value 42 in a static field `answer` of type int in a class `Universe` of a package `questions`, for instance, we write:
 
-<code>
-codeHandler << Ldc(42) << PutStatic("questions/Universe", "answer", "I")
-</code>
+    codeHandler << Ldc(42) << PutStatic("questions/Universe", "answer", "I")
 
 Note that the field type must be encoded according to the convention for type descriptors in the JVM (see top of [this page](Home)). The class name corresponds to the fully qualified Java name for the class, where dots are replaced by slashes.
 
@@ -74,9 +68,7 @@ Similarly for arrays:
 
 All control instructions have equivalent abstract bytecodes which refer to their target using strings rather than offsets. Labels can be inserted which are, well, labeled with these strings. For example, the following:
 
-<code>
-codeHandler << Ldc(42) << Goto("after") << POP << Ldc(41) << Label("After") << IRETURN
-</code>
+    codeHandler << Ldc(42) << Goto("after") << POP << Ldc(41) << Label("After") << IRETURN
 
 ...will generate code for a method which always returns 42, as the control flow "jumps over" the instructions which would replace 42 by 41.
 
@@ -99,3 +91,20 @@ The exhaustive list of control flow abstract bytecodes is given here. The corres
   * **If_ICmpGe(**_target_**)**
   * **If_ACmpEq(**_target_**)**
   * **If_ACmpNe(**_target_**)**
+
+## Line numbers
+
+Class files can store positional information. This is used for instanced when the virtual machine needs to print a stack-trace, or for debuggers. To store such information with Cafebabe, one can use the **LineNumber(**_n_**)** abstract byte code. Just like labels and comments, it does not translate into any bytecode, but rather is compiler into a table that is part of the class file format and thus understood by the virtual machine. A **LineNumber(**_n_**)** abstract bytecode indicates that everything that follows was compiler from code found at line _n_. For instance, for the following code:
+
+    i = i + j; // line 3 in source
+    j = 0;     // line 4 in source
+    ...
+
+...one could write:
+
+    codeHandler << LineNumber(3) << ILoad(1) << ILoad(2) << IADD << IStore(1)
+    codeHandler << LineNumber(4) << Ldc(0) << IStore(2)
+    ...
+
+Note that attaching line information is not so useful if one forgets to attach the source file information, using the `.setSourceFile(...)` method on the `ClassFile` instance.
+
