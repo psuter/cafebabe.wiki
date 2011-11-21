@@ -1,0 +1,209 @@
+# Introduction
+
+This page is an introduction to the byte code generation library "Cafebabe". Rather than exposing an API-like reference, we present the capabilities of the library through examples.
+
+Other pages of interest are:
+
+* a description of the available [abstract bytecodes](abstract bytecodes) in Cafebabe
+* [full examples](full examples) of class generation
+* [Cafebabe API](http://lara.epfl.ch/~psuter/cafebabe/api)
+
+## Types in class files
+
+<table>
+  <tr><th>Type</th><th>in Java code</th><th>in class files</th></tr>
+  <tr><td>Void</td><td><code>void</code></td><td><code>V</code></td></tr>
+  <tr><td>Integer</td><td><code>int</code></td><td><code>I</code></td></tr>
+  <tr><td>Boolean</td><td><code>boolean</code></td><td><code>Z</code></td></tr>
+  <tr><td>Byte</td><td><code>byte</code></td><td><code>B</code></td></tr>
+  <tr><td>Single precision floating point</td><td><code>float</code></td><td><code>F</code></td></tr>
+  <tr><td>Double precision floating point</td><td><code>double</code></td><td><code>D</code></td></tr>
+  <tr><td>Long integer</td><td><code>long</code></td><td><code>J</code></td></tr>
+  <tr><td>Short integer</td><td><code>short</code></td><td><code>S</code></td></tr>
+  <tr><td>Character</td><td><code>char</code></td><td><code>C</code></td></tr>
+  <tr><td>Object reference</td><td><code>package.ClassName</code></td><td><code>Lpackage/ClassName;</code>
+</td></tr>
+  <tr><td>Array</td><td><code>type[]</code></td><td><code>[type</code></td></tr>
+  <th colspan="3">Examples</th>
+  <tr><td>Byte array</td><td><code>byte[]</code></td><td><code>[B</code></td></tr>
+  <tr><td>Array of arrays of string</td><td><code>String[][]</code></td><td><code>[[Ljava/lang/String;</code></td></tr>
+</table>
+
+`String [][]`
+
+Method signatures are written as the concatenation of the parameters in parentheses (without any separator), followed by the return type. For instance:
+
+`String repString(int times, String original) { ... }`
+
+...has the signature `(ILjava/lang/String;)Ljava/lang/String;`, and:
+
+`int foo(double d, boolean test, byte b) { ... }`
+
+...has the signature `(DZB)I`.
+
+# Examples 
+## Creating a class file
+
+To create a handler to a class file representation, simply write:
+
+<code>
+val classFile = new ClassFile("TestClass", None)
+</code>
+
+...where the first parameter is the (fully qualified) class name, and the second one is the name of a potential parent class wrapped in an `Option` value. Use:
+
+<code>
+val classFile = new ClassFile("TestSubClass", Some("TestClass"))
+</code>
+
+...to specify a parent class different from the default Java `java.lang.Object` class.
+
+Once all the fields, methods and code chunks for the methods have been set, you can write the class file itself to the disk by using:
+
+<code>
+classFile.writeToFile("./Test.class")
+</code>
+
+Note that to comply with the JVM specification, the file name and path should match the qualified class name in the standard way (subdirectories represent packages, etc.).
+
+## Adding fields
+
+To add a field to a class, use the following method:
+
+<code>
+val fh: FieldHandler = classFile.addField("Ljava/lang/String;", "name")
+</code>
+
+...where the first argument is the field's type properly encoded, and the second one the field's name. Fields are `protected` and non-`final` by default. Note that the returned `FieldHandler` has no particular use.
+
+## Adding methods
+
+To add a method, use:
+<code>
+val mh: MethodHandler = classFile.addMethod("I", "sayHello", "IZLjava/lang/String;")
+</code>
+
+This adds a method named ''sayHello'', which returns an integer and takes as arguments an integer, a Boolean and a string. An accepted alternative syntax is the following:
+
+<code>
+val mh: MethodHandler = classFile.addMethod("I", "sayHello", "I", "Z", "Ljava/lang/String;")
+</code>
+
+...where the parameter types are explicitely separated.
+
+Methods are `public` by default. The main usage of the `MethodHandler` is to get a `CodeHandler` to attach  code to the method (see below).
+
+## Attaching code to methods
+
+To attach code to a method, one needs to recover a `CodeHandler` instance referring to that method. The way to do this is the following:
+
+<code>
+val ch: CodeHandler = methodHandler.codeHandler
+</code>
+
+Alternatively, the handler can be recovered directly when the method is added as following:
+
+<code>
+val ch: CodeHandler = classFile.addMethod("V", "foo", "I").codeHandler
+</code>
+
+### Standard Java Byte Codes
+
+A `CodeHandler` instance can be used to add byte codes to a method body using a "C++ stream"-like notation. All Java byte codes are supported. The following is the code for a non-static method that multiplies its first (integer) argument by two and returns the result:
+
+<code scala>
+ch << ILOAD_1 << DUP << IADD << IRETURN
+</code>
+
+Java byte codes are written using exactly [the names used in the JVM specification](http://java.sun.com/docs/books/jvms/second_edition/html/Mnemonics.doc.html), except that they are fully-capitalized as in the example above.
+
+### Abstract Byte Codes 
+
+Additionally to "standard" Java byte codes, Cafebabe defines some "abstract" byte codes which are really just here for convenience purposes (most often to avoid having to explicitly deal with constant pool entries or to handle labels and jumps automatically). The convention is that they are capitalized using [CamelCase](http://en.wikipedia.org/wiki/CamelCase) to differentiate them from standard byte codes.
+
+You can find a list of the available abstract byte codes [here](abstract bytecodes).
+
+### Getting slots for local variables
+
+In order to get slot indices which are known not to be used at a given program point, we use the following method:
+<code scala>
+val fresh: Int = ch.getFreshVar
+</code>
+
+When we are done working on a local variable (for instance because it was only used in a temporary computation), we can notify the ''CodeHandler'' that the slot has become free again:
+
+<code scala>
+ch.freeVar(fresh)
+</code>
+
+This technique automatically accounts for local variables and does not allocate their slots to new variables until they have been freed. Additionally, note that all slots should be acquired/released through these two methods, as this is the only way to guarantee that the computation of the maximum number of locals will be accurate.
+
+### Getting fresh label names
+
+To get fresh label names for flow-control [abstract bytecodes](abstract bytecodes), the following helper is available:
+
+<code>
+ch.getFreshLabel("afterloop")
+</code>
+
+The label name is guaranteed to be fresh and will be prefix with the string.
+
+### Freezing: Finalizing the code 
+
+When the body of a method is completely specified, one needs to call the `.freeze` method on its `CodeHandler`:
+
+<code>
+ch.freeze
+</code>
+
+This:
+
+  * translates all abstract byte codes into actual byte codes
+  * computes the jump offsets and introduce them at the right places
+  * computes the maximum stack height
+  * computes the maximum number of local variables
+
+The last two numbers are required by the classfile format.
+
+## Miscellaneous
+
+### Default constructors
+
+A default constructor can be automatically generated for a class file by calling:
+
+<code>
+classFile.addDefaultConstructor
+</code>
+
+### Main method 
+
+A `MethodHandler` for a public, static method returning void, called `main` and with a string array as a single argument can be obtained by using:
+
+<code>
+val mainHandler = classFile.addMainMethod
+</code>
+
+...the code can then be attached using its `CodeHandler` as usual.
+
+### Debug printing 
+
+As long as the code is not "frozen", it can be printed out by calling:
+
+<code>
+codeHandler.print
+</code>
+
+This is used mostly for debugging jumps and labels, as method and field accesses are already encoded with constant pool indices at this point (displayed as `RawBytes(...)`).
+
+Additional comments can be added to the stream of bytecodes using:
+<code>
+codeHandler << Comment("The loop starts here")
+</code>
+
+There comments are displayed in the debug print-out, but do not translate into any bytecode.
+
+# Authors 
+
+Cafebabe was written by Philippe Suter and Sebastian Gfeller.
+
+Let us know on GitHub if you find a bug.
