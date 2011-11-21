@@ -33,11 +33,11 @@ Other pages of interest are:
 
 Method signatures are written as the concatenation of the parameters in parentheses (without any separator), followed by the return type. For instance:
 
-`String repString(int times, String original) { ... }`
+    String repString(int times, String original) { ... }
 
 ...has the signature `(ILjava/lang/String;)Ljava/lang/String;`, and:
 
-`int foo(double d, boolean test, byte b) { ... }`
+    int foo(double d, boolean test, byte b) { ... }
 
 ...has the signature `(DZB)I`.
 
@@ -46,23 +46,21 @@ Method signatures are written as the concatenation of the parameters in parenthe
 
 To create a handler to a class file representation, simply write:
 
-<code>
-val classFile = new ClassFile("TestClass", None)
-</code>
+    val classFile = new ClassFile("TestClass", None)
 
 ...where the first parameter is the (fully qualified) class name, and the second one is the name of a potential parent class wrapped in an `Option` value. Use:
 
-<code>
-val classFile = new ClassFile("TestSubClass", Some("TestClass"))
-</code>
+    val classFile = new ClassFile("TestSubClass", Some("TestClass"))
 
 ...to specify a parent class different from the default Java `java.lang.Object` class.
 
+If the class file was generated from compiling an actual source file, you can attach that information to it:
+
+    classFile.setSourceFile("MyProg.mylang")
+
 Once all the fields, methods and code chunks for the methods have been set, you can write the class file itself to the disk by using:
 
-<code>
-classFile.writeToFile("./Test.class")
-</code>
+    classFile.writeToFile("./Test.class")
 
 Note that to comply with the JVM specification, the file name and path should match the qualified class name in the standard way (subdirectories represent packages, etc.).
 
@@ -70,24 +68,20 @@ Note that to comply with the JVM specification, the file name and path should ma
 
 To add a field to a class, use the following method:
 
-<code>
-val fh: FieldHandler = classFile.addField("Ljava/lang/String;", "name")
-</code>
+    val fh: FieldHandler = classFile.addField("Ljava/lang/String;", "name")
 
 ...where the first argument is the field's type properly encoded, and the second one the field's name. Fields are `protected` and non-`final` by default. Note that the returned `FieldHandler` has no particular use.
 
 ## Adding methods
 
 To add a method, use:
-<code>
-val mh: MethodHandler = classFile.addMethod("I", "sayHello", "IZLjava/lang/String;")
-</code>
+
+    val mh: MethodHandler = classFile.addMethod("I", "sayHello", "IZLjava/lang/String;")
+
 
 This adds a method named ''sayHello'', which returns an integer and takes as arguments an integer, a Boolean and a string. An accepted alternative syntax is the following:
 
-<code>
-val mh: MethodHandler = classFile.addMethod("I", "sayHello", "I", "Z", "Ljava/lang/String;")
-</code>
+    val mh: MethodHandler = classFile.addMethod("I", "sayHello", "I", "Z", "Ljava/lang/String;")
 
 ...where the parameter types are explicitely separated.
 
@@ -97,23 +91,17 @@ Methods are `public` by default. The main usage of the `MethodHandler` is to get
 
 To attach code to a method, one needs to recover a `CodeHandler` instance referring to that method. The way to do this is the following:
 
-<code>
-val ch: CodeHandler = methodHandler.codeHandler
-</code>
+    val ch: CodeHandler = methodHandler.codeHandler
 
 Alternatively, the handler can be recovered directly when the method is added as following:
 
-<code>
-val ch: CodeHandler = classFile.addMethod("V", "foo", "I").codeHandler
-</code>
+    val ch: CodeHandler = classFile.addMethod("V", "foo", "I").codeHandler
 
 ### Standard Java Byte Codes
 
 A `CodeHandler` instance can be used to add byte codes to a method body using a "C++ stream"-like notation. All Java byte codes are supported. The following is the code for a non-static method that multiplies its first (integer) argument by two and returns the result:
 
-<code scala>
-ch << ILOAD_1 << DUP << IADD << IRETURN
-</code>
+    ch << ILOAD_1 << DUP << IADD << IRETURN
 
 Java byte codes are written using exactly [the names used in the JVM specification](http://java.sun.com/docs/books/jvms/second_edition/html/Mnemonics.doc.html), except that they are fully-capitalized as in the example above.
 
@@ -126,15 +114,12 @@ You can find a list of the available abstract byte codes [here](https://github.c
 ### Getting slots for local variables
 
 In order to get slot indices which are known not to be used at a given program point, we use the following method:
-<code scala>
-val fresh: Int = ch.getFreshVar
-</code>
+
+    val fresh: Int = ch.getFreshVar
 
 When we are done working on a local variable (for instance because it was only used in a temporary computation), we can notify the ''CodeHandler'' that the slot has become free again:
 
-<code scala>
-ch.freeVar(fresh)
-</code>
+    ch.freeVar(fresh)
 
 This technique automatically accounts for local variables and does not allocate their slots to new variables until they have been freed. Additionally, note that all slots should be acquired/released through these two methods, as this is the only way to guarantee that the computation of the maximum number of locals will be accurate.
 
@@ -142,9 +127,7 @@ This technique automatically accounts for local variables and does not allocate 
 
 To get fresh label names for flow-control [abstract bytecodes](https://github.com/psuter/cafebabe/wiki/AbstractBytecodes), the following helper is available:
 
-<code>
-ch.getFreshLabel("afterloop")
-</code>
+    ch.getFreshLabel("afterloop")
 
 The label name is guaranteed to be fresh and will be prefix with the string.
 
@@ -152,9 +135,7 @@ The label name is guaranteed to be fresh and will be prefix with the string.
 
 When the body of a method is completely specified, one needs to call the `.freeze` method on its `CodeHandler`:
 
-<code>
-ch.freeze
-</code>
+    ch.freeze
 
 This:
 
@@ -171,17 +152,13 @@ The last two numbers are required by the classfile format.
 
 A default constructor can be automatically generated for a class file by calling:
 
-<code>
-classFile.addDefaultConstructor
-</code>
+    classFile.addDefaultConstructor
 
 ### Main method 
 
 A `MethodHandler` for a public, static method returning void, called `main` and with a string array as a single argument can be obtained by using:
 
-<code>
-val mainHandler = classFile.addMainMethod
-</code>
+    val mainHandler = classFile.addMainMethod
 
 ...the code can then be attached using its `CodeHandler` as usual.
 
@@ -189,16 +166,13 @@ val mainHandler = classFile.addMainMethod
 
 As long as the code is not "frozen", it can be printed out by calling:
 
-<code>
-codeHandler.print
-</code>
+    codeHandler.print
 
 This is used mostly for debugging jumps and labels, as method and field accesses are already encoded with constant pool indices at this point (displayed as `RawBytes(...)`).
 
 Additional comments can be added to the stream of bytecodes using:
-<code>
-codeHandler << Comment("The loop starts here")
-</code>
+
+    codeHandler << Comment("The loop starts here")
 
 There comments are displayed in the debug print-out, but do not translate into any bytecode.
 
