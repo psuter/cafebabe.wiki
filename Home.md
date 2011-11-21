@@ -4,7 +4,7 @@ This page is an introduction to the byte code generation library "Cafebabe". Rat
 
 Other pages of interest are:
 
-* a description of the available [abstract bytecodes](AbstractBytecodes) in Cafebabe
+* a description of the available [abstract bytecodes](https://github.com/psuter/cafebabe/wiki/AbstractBytecodes) in Cafebabe
 * [full examples](full examples) of class generation
 * [Cafebabe API](http://lara.epfl.ch/~psuter/cafebabe/api)
 
@@ -121,7 +121,7 @@ Java byte codes are written using exactly [the names used in the JVM specificati
 
 Additionally to "standard" Java byte codes, Cafebabe defines some "abstract" byte codes which are really just here for convenience purposes (most often to avoid having to explicitly deal with constant pool entries or to handle labels and jumps automatically). The convention is that they are capitalized using [CamelCase](http://en.wikipedia.org/wiki/CamelCase) to differentiate them from standard byte codes.
 
-You can find a list of the available abstract byte codes [here](abstract bytecodes).
+You can find a list of the available abstract byte codes [here](https://github.com/psuter/cafebabe/wiki/AbstractBytecodes).
 
 ### Getting slots for local variables
 
@@ -140,7 +140,7 @@ This technique automatically accounts for local variables and does not allocate 
 
 ### Getting fresh label names
 
-To get fresh label names for flow-control [abstract bytecodes](abstract bytecodes), the following helper is available:
+To get fresh label names for flow-control [abstract bytecodes](https://github.com/psuter/cafebabe/wiki/AbstractBytecodes), the following helper is available:
 
 <code>
 ch.getFreshLabel("afterloop")
