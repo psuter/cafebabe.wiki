@@ -5,7 +5,7 @@ This page is an introduction to the byte code generation library "Cafebabe". Rat
 Other pages of interest are:
 
 * a description of the available [abstract bytecodes](https://github.com/psuter/cafebabe/wiki/AbstractBytecodes) in Cafebabe
-* [full examples](full examples) of class generation
+* [full examples](https://github.com/psuter/cafebabe/wiki/FullExamples) of class generation
 * [Cafebabe API](http://lara.epfl.ch/~psuter/cafebabe/api)
 
 ## Types in class files
