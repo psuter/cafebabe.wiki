@@ -94,7 +94,7 @@ The exhaustive list of control flow abstract bytecodes is given here. The corres
 
 ## Line numbers
 
-Class files can store positional information. This is used for instanced when the virtual machine needs to print a stack-trace, or for debuggers. To store such information with Cafebabe, one can use the **LineNumber(**_n_**)** abstract byte code. Just like labels and comments, it does not translate into any bytecode, but rather is compiler into a table that is part of the class file format and thus understood by the virtual machine. A **LineNumber(**_n_**)** abstract bytecode indicates that everything that follows was compiler from code found at line _n_. For instance, for the following code:
+Class files can store positional information. This is used for instance when the virtual machine needs to print a stack trace, or for debuggers. To store such information with Cafebabe, one can use the **LineNumber(**_n_**)** abstract byte code. Just like labels and comments, it does not translate into any bytecode, but rather is compiled into a table that is part of the class file format and thus understood by the virtual machine. A **LineNumber(**_n_**)** abstract bytecode indicates that everything that follows was compiled from code found at line _n_. For instance, for the following code:
 
     i = i + j; // line 3 in source
     j = 0;     // line 4 in source
@@ -106,5 +106,5 @@ Class files can store positional information. This is used for instanced when th
     codeHandler << LineNumber(4) << Ldc(0) << IStore(2)
     ...
 
-Note that attaching line information is not so useful if one forgets to attach the source file information, using the `.setSourceFile(...)` method on the `ClassFile` instance.
+Note that attaching line information is not so useful if one does not attach the source name, using the `.setSourceFile(...)` method on the `ClassFile` instance.
 
