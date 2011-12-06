@@ -178,6 +178,6 @@ There comments are displayed in the debug print-out, but do not translate into a
 
 # Authors 
 
-Cafebabe was written by Philippe Suter and Sebastian Gfeller.
+Cafebabe was written at EPFL by Philippe Suter and Sebastian Gfeller.
 
 Let us know on GitHub if you find a bug.
