@@ -7,6 +7,7 @@ Other pages of interest are:
 * a description of the available [abstract bytecodes](https://github.com/psuter/cafebabe/wiki/AbstractBytecodes) in Cafebabe
 * [full examples](https://github.com/psuter/cafebabe/wiki/FullExamples) of class generation
 * [Cafebabe API](http://lara.epfl.ch/~psuter/cafebabe/api)
+* [history](https://github.com/psuter/cafebabe/wiki/History) of changes (incomplete)
 
 ## Types in class files
 
