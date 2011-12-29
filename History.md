@@ -1,6 +1,7 @@
 # History of Changes
 
 * v1.2 (in development)
+  * Added `CheckCast(...)` abstract byte code
 
 * v1.1 (last release as Download)
   * Fixed bug in UTF8 encoding of Strings
