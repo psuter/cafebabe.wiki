@@ -22,6 +22,10 @@ The abstract bytecode:
 
 All Java bytecodes _X_**LOAD**, _X_**LOAD\_**_n_, _X_**STORE** and _X_**STORE\_**_n_ where _X_ is one of { **A**, **D**, **F**, **I**, **L** } and _n_ is in 0...3 can be replaced by their more general counterparts _X_**Load(**_n_**)** and _X_**Store(**_n_**)**, where the appropriate instructions are automatically generated (shortcut, standard or "wide" mode).
 
+## Loading method parameters
+
+You can use the abstract bytecode **ArgLoad(**_n_**)** to load a method argument. In this case, _n_ corresponds to the position of the argument in the argument list (0-indexed for static methods, 1-indexed for non-static methods, with 0 representing `this`). This will compute the slot position and use the appropriate _X_**LOAD** operation.
+
 ## IInc 
 
   * **IInc(**_varIndex_, _increment_**)**
