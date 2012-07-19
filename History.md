@@ -1,6 +1,9 @@
 # History of Changes
 
-* v1.2 (in development)
+* v1.2
+  * Support for `Ldc(klass : Class[_])`
+  * Added `InvokeInterface(...)` abstract byte code
+  * Added `ArgLoad(...)` abstract byte code
   * Added `CheckCast(...)` abstract byte code
 
 * v1.1 (last release as Download)
