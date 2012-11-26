@@ -6,7 +6,7 @@ Constant values can be pushed on the stack in several different ways. Integers i
 
 The abstract bytecode:
 
-  * **Ldc(**_arg_**)**
+  * **Ldc(** _arg_ **)**
 
 ...can be used instead. It can take as parameter an integer, a float, a double, a long or a string, and will generate the appropriate code. For instance:
 
