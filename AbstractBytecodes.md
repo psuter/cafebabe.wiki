@@ -20,7 +20,7 @@ The abstract bytecode:
 
 ## Loading and storing locals 
 
-All Java bytecodes _X_**LOAD**, _X_**LOAD\_**_n_, _X_**STORE** and _X_**STORE\_**_n_ where _X_ is one of { **A**, **D**, **F**, **I**, **L** } and _n_ is in 0...3 can be replaced by their more general counterparts _X_**Load(**_n_**)** and _X_**Store(**_n_**)**, where the appropriate instructions are automatically generated (shortcut, standard or "wide" mode).
+All Java bytecodes _X_ **LOAD**, _X_ **LOAD\_** _n_, _X_ **STORE** and _X_ **STORE\_** _n_ where _X_ is one of { **A**, **D**, **F**, **I**, **L** } and _n_ is in 0...3 can be replaced by their more general counterparts _X_**Load(**_n_**)** and _X_**Store(**_n_**)**, where the appropriate instructions are automatically generated (shortcut, standard or "wide" mode).
 
 ## Loading method parameters
 
