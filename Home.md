@@ -118,11 +118,7 @@ In order to get slot indices which are known not to be used at a given program p
 
     val fresh: Int = ch.getFreshVar
 
-When we are done working on a local variable (for instance because it was only used in a temporary computation), we can notify the ''CodeHandler'' that the slot has become free again:
-
-    ch.freeVar(fresh)
-
-This technique automatically accounts for local variables and does not allocate their slots to new variables until they have been freed. Additionally, note that all slots should be acquired/released through these two methods, as this is the only way to guarantee that the computation of the maximum number of locals will be accurate.
+Note that all slots should be acquire through this method, as this is the only way to guarantee that the computation of the maximum number of locals will be accurate.
 
 ### Getting fresh label names
 
