@@ -2,11 +2,11 @@
 
 ## Loading constant values
 
-Constant values can be pushed on the stack in several different ways. Integers in particular can be pushed using the various **ICONST\__n_** codes, **BIPUSH**, **SIPUSH** and **LDC** or **LDC\_W** for larger values recovered from the stack.
+Constant values can be pushed on the stack in several different ways. Integers in particular can be pushed using the various **ICONST\_n** codes, **BIPUSH**, **SIPUSH** and **LDC** or **LDC\_W** for larger values recovered from the stack.
 
 The abstract bytecode:
 
-  * **Ldc(**_arg_**)**
+  * **Ldc(** _arg_ **)**
 
 ...can be used instead. It can take as parameter an integer, a float, a double, a long or a string, and will generate the appropriate code. For instance:
 
@@ -20,15 +20,15 @@ The abstract bytecode:
 
 ## Loading and storing locals 
 
-All Java bytecodes _X_**LOAD**, _X_**LOAD\_**_n_, _X_**STORE** and _X_**STORE\_**_n_ where _X_ is one of { **A**, **D**, **F**, **I**, **L** } and _n_ is in 0...3 can be replaced by their more general counterparts _X_**Load(**_n_**)** and _X_**Store(**_n_**)**, where the appropriate instructions are automatically generated (shortcut, standard or "wide" mode).
+All Java bytecodes **X**LOAD, **X**LOAD\_n, **X**STORE and **X**STORE\_n where **X** is one of { **A**, **D**, **F**, **I**, **L** } and _n_ is in 0...3 can be replaced by their more general counterparts **XLoad(** _n_ **)** and **XStore(** _n_ **)**, where the appropriate instructions are automatically generated (shortcut, standard or "wide" mode).
 
 ## Loading method parameters
 
-You can use the abstract bytecode **ArgLoad(**_n_**)** to load a method argument. In this case, _n_ corresponds to the position of the argument in the argument list (0-indexed for static methods, 1-indexed for non-static methods, with 0 representing `this`). This will compute the slot position and use the appropriate _X_**LOAD** operation.
+You can use the abstract bytecode **ArgLoad(** _n_ **)** to load a method argument. In this case, _n_ corresponds to the position of the argument in the argument list (0-indexed for static methods, 1-indexed for non-static methods, with 0 representing `this`). This will compute the slot position and use the appropriate **X**LOAD operation.
 
 ## IInc 
 
-  * **IInc(**_varIndex_, _increment_**)**
+  * **IInc(** _varIndex_, _increment_ **)**
 
 ...can be used instead of the standard bytecode **IINC**. It automatically switches to the "wide" mode when the increment or the variable index exceed one-byte values.
 
@@ -36,10 +36,10 @@ You can use the abstract bytecode **ArgLoad(**_n_**)** to load a method argument
 
 Accessing fields is achieved through the following abstract bytecodes:
 
-  * **GetField(**_className_, _fieldName_, _fieldType_**)**
-  * **PutField(**_className_, _fieldName_, _fieldType_**)**
-  * **GetStatic(**_className_, _fieldName_, _fieldType_**)**
-  * **PutStatic(**_className_, _fieldName_, _fieldType_**)**
+  * **GetField(** _className_, _fieldName_, _fieldType_ **)**
+  * **PutField(** _className_, _fieldName_, _fieldType_ **)**
+  * **GetStatic(** _className_, _fieldName_, _fieldType_ **)**
+  * **PutStatic(** _className_, _fieldName_, _fieldType_ **)**
 
 The correspondence to Java bytecodes should be obvious. The operands must be prepared on the stack as for the actual bytecodes. All names are given as strings. Thus, to put the value 42 in a static field `answer` of type int in a class `Universe` of a package `questions`, for instance, we write:
 
@@ -51,9 +51,9 @@ Note that the field type must be encoded according to the convention for type de
 
 The abstract bytecodes:
 
-  * **InvokeVirtual(**_className_, _methodName_, _methodSignature_**)**,
-  * **InvokeStatic(**_className_, _methodName_, _methodSignature_**)** and
-  * **InvokeSpecial(**_className_, _methodName_, _methodSignature_**)**
+  * **InvokeVirtual(** _className_, _methodName_, _methodSignature_ **)**,
+  * **InvokeStatic(** _className_, _methodName_, _methodSignature_ **)** and
+  * **InvokeSpecial(** _className_, _methodName_, _methodSignature_ **)**
 
 ...can be used to call methods. The receiver (for non-static methods) and the arguments must be prepared on the stack as for the corresponding bytecodes, but all relevant information will be added to the constant pool automatically. Again, the method signature must be encoded following the JVM convention. Run `javap -c -v` on some class files to see examples, or read [this page](Home).
 
@@ -61,12 +61,12 @@ The abstract bytecodes:
 
 There is an abstract byte code to create new instances of classes using their default constructor:
 
-  * **DefaultNew(**_className_**)** creates and initializes a new object of class _className_ and leaves it on the stack
+  * **DefaultNew(** _className_ **)** creates and initializes a new object of class _className_ and leaves it on the stack
 
 Similarly for arrays:
 
-  * **NewArray(**_className_**)** creates a new array containing objects of type _className_ (the size has to be on top of the stack)
-  * **NewArray(**_primitiveTypeCode_**)** creates a new array of a primitive type. The integer _primitiveTypeCode_ should correspond to the [codes specified in the JVM](http://java.sun.com/docs/books/jvms/second_edition/html/Instructions2.doc10.html#newarray) for the **NEWARRAY** instruction.
+  * **NewArray(** _className_ **)** creates a new array containing objects of type _className_ (the size has to be on top of the stack)
+  * **NewArray(** _primitiveTypeCode_ **)** creates a new array of a primitive type. The integer _primitiveTypeCode_ should correspond to the [codes specified in the JVM](http://java.sun.com/docs/books/jvms/second_edition/html/Instructions2.doc10.html#newarray) for the **NEWARRAY** instruction.
 
 ## Labels and control flow
 
@@ -78,27 +78,27 @@ All control instructions have equivalent abstract bytecodes which refer to their
 
 The exhaustive list of control flow abstract bytecodes is given here. The correspondence with actual Java bytecodes should be obvious.
 
-  * **Goto(**_target_**)**
-  * **IfEq(**_target_**)**
-  * **IfNe(**_target_**)**
-  * **IfLt(**_target_**)**
-  * **IfLe(**_target_**)**
-  * **IfGt(**_target_**)**
-  * **IfGe(**_target_**)**
-  * **IfNull(**_target_**)**
-  * **IfNonNull(**_target_**)**
-  * **If_ICmpEq(**_target_**)**
-  * **If_ICmpNe(**_target_**)**
-  * **If_ICmpLt(**_target_**)**
-  * **If_ICmpLe(**_target_**)**
-  * **If_ICmpGt(**_target_**)**
-  * **If_ICmpGe(**_target_**)**
-  * **If_ACmpEq(**_target_**)**
-  * **If_ACmpNe(**_target_**)**
+  * **Goto(** _target_ **)**
+  * **IfEq(** _target_ **)**
+  * **IfNe(** _target_ **)**
+  * **IfLt(** _target_ **)**
+  * **IfLe(** _target_ **)**
+  * **IfGt(** _target_ **)**
+  * **IfGe(** _target_ **)**
+  * **IfNull(** _target_ **)**
+  * **IfNonNull(** _target_ **)**
+  * **If_ICmpEq(** _target_ **)**
+  * **If_ICmpNe(** _target_ **)**
+  * **If_ICmpLt(** _target_ **)**
+  * **If_ICmpLe(** _target_ **)**
+  * **If_ICmpGt(** _target_ **)**
+  * **If_ICmpGe(** _target_ **)**
+  * **If_ACmpEq(** _target_ **)**
+  * **If_ACmpNe(** _target_ **)**
 
 ## Line numbers
 
-Class files can store positional information. This is used for instance when the virtual machine needs to print a stack trace, or for debuggers. To store such information with Cafebabe, one can use the **LineNumber(**_n_**)** abstract byte code. Just like labels and comments, it does not translate into any bytecode, but rather is compiled into a table that is part of the class file format and thus understood by the virtual machine. A **LineNumber(**_n_**)** abstract bytecode indicates that everything that follows was compiled from code found at line _n_. For instance, for the following code:
+Class files can store positional information. This is used for instance when the virtual machine needs to print a stack trace, or for debuggers. To store such information with Cafebabe, one can use the **LineNumber(** _n_ **)** abstract byte code. Just like labels and comments, it does not translate into any bytecode, but rather is compiled into a table that is part of the class file format and thus understood by the virtual machine. A **LineNumber(** _n_ **)** abstract bytecode indicates that everything that follows was compiled from code found at line _n_. For instance, for the following code:
 
     i = i + j; // line 3 in source
     j = 0;     // line 4 in source
