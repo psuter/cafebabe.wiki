@@ -66,7 +66,7 @@ There is an abstract byte code to create new instances of classes using their de
 Similarly for arrays:
 
   * **NewArray(** _className_ **)** creates a new array containing objects of type _className_ (the size has to be on top of the stack)
-  * **NewArray(** _primitiveTypeCode_ **)** creates a new array of a primitive type. The integer _primitiveTypeCode_ should correspond to the [codes specified in the JVM](http://java.sun.com/docs/books/jvms/second_edition/html/Instructions2.doc10.html#newarray) for the **NEWARRAY** instruction.
+  * **NewArray(** _primitiveTypeCode_ **)** creates a new array of a primitive type. The integer _primitiveTypeCode_ should correspond to the [codes specified in the JVM](http://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html#jvms-4.9.1-120-O) for the **NEWARRAY** instruction.
 
 ## Labels and control flow
 
@@ -111,4 +111,3 @@ Class files can store positional information. This is used for instance when the
     ...
 
 Note that attaching line information is not so useful if one does not attach the source name, using the `.setSourceFile(...)` method on the `ClassFile` instance.
-
