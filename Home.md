@@ -9,6 +9,13 @@ Other pages of interest are:
 * [Cafebabe API](http://lara.epfl.ch/~psuter/cafebabe/api)
 * [history](https://github.com/psuter/cafebabe/wiki/History) of changes (incomplete)
 
+## Building 
+```bash
+git clone git://github.com/psuter/cafebabe.git
+cd cafebabe
+sbt package
+```
+This should produce a .jar(the output of the last command will tell you its location) that you can then copy into the lib/ directory of your sbt project.
 ## Types in class files
 
 <table>
