@@ -6,7 +6,6 @@ Other pages of interest are:
 
 * a description of the available [abstract bytecodes](https://github.com/psuter/cafebabe/wiki/AbstractBytecodes) in Cafebabe
 * [full examples](https://github.com/psuter/cafebabe/wiki/FullExamples) of class generation
-* [Cafebabe API](http://lara.epfl.ch/~psuter/cafebabe/api)
 * [history](https://github.com/psuter/cafebabe/wiki/History) of changes (incomplete)
 
 ## Building 
@@ -16,6 +15,17 @@ cd cafebabe
 sbt package
 ```
 This should produce a .jar(the output of the last command will tell you its location) that you can then copy into the lib/ directory of your sbt project.
+
+## Documentation
+Run:
+```bash
+sbt doc
+firefox target/scala-*/api/index.html
+```
+You can also generate a jar with the documentation, for use with Eclipse for example:
+```bash
+sbt package-doc
+```
 ## Types in class files
 
 <table>
