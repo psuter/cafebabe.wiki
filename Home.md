@@ -88,7 +88,7 @@ To add a field to a class, use the following method:
 
     val fh: FieldHandler = classFile.addField("Ljava/lang/String;", "name")
 
-...where the first argument is the field's type properly encoded, and the second one the field's name. Fields are `protected` and non-`final` by default. Note that the returned `FieldHandler` has no particular use.
+...where the first argument is the field's type properly encoded, and the second one the field's name. Fields are `protected` and non-`final` by default. The returned `FieldHandler` can be use to change these flags using `setFlags(flags : U2)` which assigns [the access_flags field](https://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html#jvms-4.5).
 
 ## Adding methods
 
